@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RAG 知识库助手 — 学术研究一站式平台</title>
+  <meta name="description" content="本地论文知识库 RAG 问答助手 — 文件预览、论文写作、知识检索" />
+  <link rel="stylesheet" href="/static/style.css?v=20260301a" />
+</head>
+
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Overlay for sidebar on mobile & ref panel -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- References Sidebar -->
+  <div class="ref-sidebar" id="refSidebar">
+    <div class="ref-sidebar-header">
+      <span class="ref-sidebar-title">📋 证据引用</span>
+      <button class="btn-icon" id="closeRefSidebar" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="ref-sidebar-body" id="refSidebarBody"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            <path d="M8 7h8M8 11h6" />
+          </svg>
+          <h1>RAG 知识库</h1>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="knowledge" id="navKnowledge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          知识库
+        </button>
+        <button class="nav-item" data-panel="viewer" id="navViewer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <line x1="10" y1="9" x2="8" y2="9" />
+          </svg>
+          文件预览
+        </button>
+        <button class="nav-item" data-panel="chat" id="navChat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          智能问答
+        </button>
+        <button class="nav-item" data-panel="summary" id="navSummary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          论文总结
+        </button>
+        <button class="nav-item" data-panel="writing" id="navWriting">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          论文写作
+        </button>
+        <button class="nav-item" data-panel="settings" id="navSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          设置
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator" id="healthStatus">
+          <span class="status-dot" id="healthDot"></span>
+          <span id="healthText">检查连接中…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Main Content ===== -->
+    <div class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <span class="top-bar-title" id="topBarTitle">知识库</span>
+        </div>
+        <div class="top-bar-right">
+          <div class="collection-selector">
+            <label>Collection：</label>
+            <select id="collectionSelect"></select>
+          </div>
+          <!-- Theme toggle -->
+          <button class="btn-icon" id="themeToggle" title="切换主题">
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              style="display:none">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="panel-container">
+        <!-- ======= Panel: Knowledge ======= -->
+        <div class="panel active" id="panelKnowledge">
+          <div class="panel-body">
+            <!-- Upload Zone -->
+            <div class="upload-zone" id="uploadZone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <div class="upload-zone-title">拖拽文件到这里上传</div>
+              <div class="upload-zone-subtitle">或点击选择文件（PDF / DOCX / TXT / MD / CAJ / PY / JSON / YAML / CSV）</div>
+              <input type="file" id="uploadFileInput" />
+            </div>
+            <div class="upload-progress" id="uploadProgress">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-text" id="progressText">正在上传并入库...</div>
+            </div>
+
+            <!-- Actions Row -->
+            <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap;gap:12px;">
+              <div class="card-title">📂 文件列表</div>
+              <div class="flex gap-2" style="flex-wrap:wrap;">
+                <button class="btn btn-sm" id="reindexAllBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </svg>
+                  重建全部索引
+                </button>
+                <button class="btn btn-sm btn-danger" id="resetBtn">重置 Collection</button>
+              </div>
+            </div>
+
+            <!-- Files Grid -->
+            <div class="files-grid" id="filesGrid"></div>
+            <div class="empty-state hidden" id="emptyFiles">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+              <div class="empty-state-title">暂无文件</div>
+              <div class="empty-state-text">上传文件后即可开始使用知识库</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= Panel: Viewer ======= -->
+        <div class="panel" id="panelViewer">
+          <div class="panel-body viewer-panel-body">
+            <div class="viewer-empty" id="viewerEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              <div class="empty-state-title">选择一个文件查看</div>
+              <div class="empty-state-text">在知识库面板点击「查看」按钮，或从下方选择文件</div>
+              <div style="margin-top:20px;">
+                <select id="viewerDocSelect" style="min-width:200px;padding:8px 14px;">
+                  <option value="">选择文件…</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="viewerOpenBtn" style="margin-left:8px;">打开</button>
+              </div>
+            </div>
+            <div class="viewer-content hidden" id="viewerContent">
+              <div class="viewer-toolbar">
+                <div class="viewer-file-info">
+                  <span class="viewer-filename" id="viewerFilename">文件名</span>
+                  <span class="badge badge-muted" id="viewerFileExt">.pdf</span>
+                </div>
+                <div class="viewer-actions">
+                  <button class="btn btn-sm" id="viewerCloseBtn">✖️ 关闭</button>
+                  <button class="btn btn-sm" id="viewerSummaryBtn">📝 总结此文件</button>
+                  <button class="btn btn-sm" id="viewerAskBtn">💬 提问此文件</button>
+                  <button class="btn btn-sm" id="viewerDownloadBtn">⬇️ 下载</button>
+                </div>
+              </div>
+              <div class="viewer-body" id="viewerBody">
+                <!-- PDF iframe or text content goes here -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= Panel: Chat ======= -->
+        <div class="panel" id="panelChat">
+          <div class="chat-panel">
+            <div class="chat-options" id="chatOptions">
+              <label>模式：</label>
+              <select id="askMode">
+                <option value="structure_guided">结构引导</option>
+                <option value="vector">向量检索</option>
+                <option value="tree_only">树状检索</option>
+              </select>
+              <label>范围：</label>
+              <select id="askScope">
+                <option value="all">全部文档</option>
+                <option value="doc">指定文档</option>
+              </select>
+              <select id="askDocSelect" title="选择文档">
+                <option value="">全部</option>
+              </select>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-message ai">
+                <div class="chat-avatar">AI</div>
+                <div class="chat-bubble">你好！我是你的 RAG 知识库助手 🤖。请在下方输入问题，我会基于你上传的文档来回答。所有回答都会附带证据引用。</div>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <div class="chat-input-wrapper">
+                <textarea id="questionInput" placeholder="输入问题，按 Enter 发送，Shift+Enter 换行..." rows="1"></textarea>
+                <button class="chat-send-btn" id="askBtn" title="发送">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </div>
+              <div class="chat-input-hints" id="chatInputHints"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= Panel: Summary ======= -->
+        <div class="panel" id="panelSummary">
+          <div class="panel-body">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📝 论文摘要与分析</div>
+              </div>
+              <div class="summary-controls">
+                <select id="summaryDocSelect" title="选择文档"></select>
+                <select id="summaryMode" title="总结模式">
+                  <option value="structure_guided">结构引导</option>
+                  <option value="vector">向量检索</option>
+                  <option value="tree_only">树状检索</option>
+                </select>
+                <button class="btn btn-primary" id="summaryBtn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  生成论文卡片
+                </button>
+                <button class="btn btn-sm" id="summaryAllBtn">📊 总结全部文档</button>
+                <button class="btn btn-sm" id="compareBtn">📋 对比分析</button>
+                <button class="btn btn-sm" id="exportBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  导出 Markdown
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="summary-result hidden" id="summaryResult"></div>
+              <div class="empty-state" id="emptySummary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <div class="empty-state-title">选择一篇文档</div>
+                <div class="empty-state-text">然后点击"生成论文卡片"即可获得结构化摘要</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= Panel: Writing ======= -->
+        <div class="panel" id="panelWriting">
+          <div class="writing-panel">
+            <!-- Writing Toolbar -->
+            <div class="writing-toolbar">
+              <div class="writing-toolbar-left">
+                <select id="writingTemplate" title="论文模板">
+                  <option value="academic">学术论文</option>
+                  <option value="experiment">实验报告</option>
+                  <option value="review">文献综述</option>
+                </select>
+                <input type="text" id="writingTopic" placeholder="研究主题（可选）" style="min-width:200px;" />
+                <button class="btn btn-primary btn-sm" id="generateOutlineBtn">🔬 生成大纲</button>
+              </div>
+              <div class="writing-toolbar-right">
+                <button class="btn btn-sm" id="aiWriteSectionBtn">✍️ AI 撰写</button>
+                <button class="btn btn-sm" id="aiContinueBtn">📝 AI 续写</button>
+                <button class="btn btn-sm" id="saveDraftBtn">💾 保存草稿</button>
+                <button class="btn btn-sm" id="loadDraftBtn">📂 加载草稿</button>
+                <button class="btn btn-sm" id="exportPaperBtn">📄 导出论文</button>
+              </div>
+            </div>
+
+            <!-- Writing Body: Outline + Editor -->
+            <div class="writing-body">
+              <!-- Left: Outline -->
+              <div class="writing-outline">
+                <div class="outline-header">
+                  <span class="outline-title">📋 论文大纲</span>
+                </div>
+                <div class="outline-items" id="outlineItems">
+                  <div class="outline-empty">生成大纲后在此显示章节列表</div>
+                </div>
+                <!-- Draft list overlay -->
+                <div class="draft-list hidden" id="draftList">
+                  <div class="draft-list-header">
+                    <span>已保存的草稿</span>
+                    <button class="btn-icon" id="closeDraftList" title="关闭">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
+                        height="16">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="draft-list-body" id="draftListBody"></div>
+                </div>
+              </div>
+              <!-- Right: Editor -->
+              <div class="writing-editor">
+                <div class="editor-section-title" id="editorSectionTitle">
+                  <input type="text" id="currentSectionTitle" placeholder="章节标题" />
+                </div>
+                <div class="editor-area">
+                  <div class="editor-input-wrap">
+                    <textarea id="editorTextarea"
+                      placeholder="在此编辑论文内容（支持 Markdown 格式）...&#10;&#10;点击左侧大纲中的章节标题开始编辑。&#10;使用「AI 撰写」自动生成内容，「AI 续写」在当前位置续写。"></textarea>
+                  </div>
+                  <div class="editor-preview" id="editorPreview">
+                    <div class="preview-placeholder">预览区域 — 输入内容后实时预览</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======= Panel: Settings ======= -->
+        <div class="panel" id="panelSettings">
+          <div class="panel-body">
+            <div class="settings-grid">
+              <!-- System Status -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                  </svg>
+                  系统状态
+                </div>
+                <div id="settingsHealth">
+                  <div class="settings-item">
+                    <span class="settings-item-label">加载中...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Models -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                  </svg>
+                  模型配置
+                </div>
+                <div id="settingsModels">
+                  <div class="settings-item">
+                    <span class="settings-item-label">加载中...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Params -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="4" y1="21" x2="4" y2="14" />
+                    <line x1="4" y1="10" x2="4" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12" y2="3" />
+                    <line x1="20" y1="21" x2="20" y2="16" />
+                    <line x1="20" y1="12" x2="20" y2="3" />
+                  </svg>
+                  检索参数
+                </div>
+                <div id="settingsParams">
+                  <div class="settings-item">
+                    <span class="settings-item-label">加载中...</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collection Management -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  </svg>
+                  Collection 管理
+                </div>
+                <div class="collection-manager">
+                  <input type="text" id="collectionInput" placeholder="新建 Collection 名称..."
+                    style="flex:1;min-width:160px;" />
+                  <button class="btn btn-primary btn-sm" id="createCollectionBtn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5v14m-7-7h14" />
+                    </svg>
+                    新建
+                  </button>
+                  <button class="btn btn-sm" id="refreshCollectionsBtn">刷新</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=20260301a"></script>
+</body>
+
+</html>

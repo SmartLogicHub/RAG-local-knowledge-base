@@ -1,0 +1,14 @@
+{
+  "OLLAMA_HOST": "http://127.0.0.1:11434",
+  "LLM_MODEL": "deepseek-r1:1.5b",
+  "EMBED_MODEL": "nomic-embed-text",
+  "TOP_K": 6,
+  "CHUNK_SIZE": 900,
+  "CHUNK_OVERLAP": 150,
+  "TEMPERATURE": 0.2,
+  "MAX_UPLOAD_MB": 50,
+  "ASK_MAX_PROMPT_HITS": 4,
+  "ASK_EVIDENCE_CHARS": 420,
+  "ASK_DRAFT_MAX_TOKENS": 360,
+  "ASK_DRAFT_TIMEOUT_SEC": 90
+}
